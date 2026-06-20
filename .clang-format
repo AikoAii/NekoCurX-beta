@@ -1,0 +1,13 @@
+---
+Language:        Cpp
+BasedOnStyle:  LLVM
+IndentWidth:     4
+Standard:        c++20
+ColumnLimit:     100
+PointerAlignment: Left
+ReflowComments:  true
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+FixNamespaceComments: true
+AllowShortFunctionsOnASingleLine: Empty
+---
