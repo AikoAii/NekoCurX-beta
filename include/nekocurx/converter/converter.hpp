@@ -13,7 +13,8 @@ namespace nekocurx::converter {
 enum class Format {
     Unknown,
     XCursor,
-    CUR
+    CUR,
+    ANI
 };
 
 struct ConvertResult {

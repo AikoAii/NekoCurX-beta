@@ -44,6 +44,7 @@ target_include_directories(nekocurx_io PUBLIC ${INCLUDE_DIRS})
 add_library(nekocurx_parser
     src/parser/xcursor.cpp
     src/parser/cur.cpp
+    src/parser/ani.cpp
 )
 target_include_directories(nekocurx_parser PUBLIC ${INCLUDE_DIRS})
 target_link_libraries(nekocurx_parser PRIVATE nekocurx_core nekocurx_io)
@@ -89,6 +90,10 @@ if(BUILD_TESTING)
     add_executable(test_parser_cur tests/test_parser_cur.cpp)
     target_link_libraries(test_parser_cur PRIVATE nekocurx_parser)
     add_test(NAME test_parser_cur COMMAND test_parser_cur)
+
+    add_executable(test_parser_ani tests/test_parser_ani.cpp)
+    target_link_libraries(test_parser_ani PRIVATE nekocurx_parser)
+    add_test(NAME test_parser_ani COMMAND test_parser_ani)
 
     # Writer Tests
     add_executable(test_writer_xcursor tests/test_writer_xcursor.cpp)

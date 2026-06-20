@@ -1,6 +1,7 @@
 #include "nekocurx/converter/converter.hpp"
 #include "nekocurx/parser/xcursor.hpp"
 #include "nekocurx/parser/cur.hpp"
+#include "nekocurx/parser/ani.hpp"
 #include "nekocurx/writer/xcursor.hpp"
 
 namespace nekocurx::converter {
@@ -14,6 +15,10 @@ Format ConverterService::detect_format(std::span<const std::byte> data) {
         if (data[0] == std::byte{0} && data[1] == std::byte{0} && 
             data[2] == std::byte{2} && data[3] == std::byte{0}) {
             return Format::CUR;
+        }
+        if (data[0] == std::byte{'R'} && data[1] == std::byte{'I'} && 
+            data[2] == std::byte{'F'} && data[3] == std::byte{'F'}) {
+            return Format::ANI;
         }
     }
     return Format::Unknown;
@@ -33,6 +38,12 @@ ConvertResult ConverterService::convert(std::span<const std::byte> input_data, F
         cursor = std::move(result.value);
     } else if (input_format == Format::CUR) {
         auto result = parser::CURParser::parse(input_data);
+        if (!result.success) {
+            return ConvertResult{false, "Parser error: " + result.error_message, {}};
+        }
+        cursor = std::move(result.value);
+    } else if (input_format == Format::ANI) {
+        auto result = parser::ANIParser::parse(input_data);
         if (!result.success) {
             return ConvertResult{false, "Parser error: " + result.error_message, {}};
         }

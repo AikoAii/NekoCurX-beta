@@ -2,6 +2,9 @@
 #include "nekocurx/io/file.hpp"
 #include "nekocurx/parser/xcursor.hpp"
 #include "nekocurx/converter/converter.hpp"
+#include "nekocurx/parser/xcursor.hpp"
+#include "nekocurx/parser/cur.hpp"
+#include "nekocurx/parser/ani.hpp"
 #include <iostream>
 #include <vector>
 #include <memory>
@@ -38,18 +41,40 @@ public:
             return {1, "Error: Permission denied or IO failure reading '" + std::string(file_path) + "'"};
         }
 
-        // Try parsing as XCursor first
-        auto result = nekocurx::parser::XCursorParser::parse(*buffer);
+        auto format = nekocurx::converter::ConverterService::detect_format(*buffer);
+        nekocurx::parser::ParseResult<nekocurx::core::Cursor> result = nekocurx::parser::ParseResult<nekocurx::core::Cursor>::fail("Unknown format");
+        std::string format_str = "Unknown";
+
+        if (format == nekocurx::converter::Format::XCursor) {
+            result = nekocurx::parser::XCursorParser::parse(*buffer);
+            format_str = "XCursor";
+        } else if (format == nekocurx::converter::Format::CUR) {
+            result = nekocurx::parser::CURParser::parse(*buffer);
+            format_str = "CUR";
+        } else if (format == nekocurx::converter::Format::ANI) {
+            result = nekocurx::parser::ANIParser::parse(*buffer);
+            format_str = "ANI";
+        } else {
+            return {1, "Error: Unknown or unsupported file format"};
+        }
+
         if (result.success) {
-            std::cout << "Format: XCursor\n";
+            std::cout << "Format: " << format_str << "\n";
             std::cout << "Frames: " << result.value.frames().size() << "\n";
             if (!result.value.frames().empty()) {
                 const auto& first = result.value.frames()[0];
-                std::cout << "Dimensions: " << first.image.width() << "x" << first.image.height() << "\n";
-                std::cout << "Animated: " << (result.value.is_animated() ? "Yes" : "No") << "\n";
+                if (first.image.width() > 0 && first.image.height() > 0) {
+                    std::cout << "Dimensions: " << first.image.width() << "x" << first.image.height() << "\n";
+                }
+                if (result.value.is_animated() || format == nekocurx::converter::Format::ANI) {
+                    std::cout << "Animated: Yes\n";
+                    std::cout << "Rate: " << first.delay.count() << " ms\n";
+                } else {
+                    std::cout << "Animated: No\n";
+                }
             }
         } else {
-            return {1, "Failed to parse: " + result.error_message};
+            return {1, "Error: Failed to parse " + format_str + ": " + result.error_message};
         }
         
         return {0, ""};
