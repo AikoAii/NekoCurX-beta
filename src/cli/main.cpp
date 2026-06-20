@@ -1,7 +1,7 @@
 #include "nekocurx/cli/command.hpp"
 #include "nekocurx/io/file.hpp"
-#include "nekocurx/parser/xcursor.hpp"
 #include "nekocurx/converter/converter.hpp"
+#include "nekocurx/theme/inf_parser.hpp"
 #include "nekocurx/parser/xcursor.hpp"
 #include "nekocurx/parser/cur.hpp"
 #include "nekocurx/parser/ani.hpp"
@@ -131,6 +131,51 @@ public:
     }
 };
 
+class ImportCommand : public Command {
+public:
+    [[nodiscard]] std::string_view name() const noexcept override { return "import"; }
+    [[nodiscard]] std::string_view description() const noexcept override { return "Imports a Windows cursor theme directory"; }
+
+    CommandResult execute(std::span<const std::string_view> args) override {
+        if (args.empty()) {
+            return {1, "Error: Theme directory required. Usage: nkx import <theme_dir>"};
+        }
+        
+        std::string_view dir_path = args[0];
+        
+        if (!std::filesystem::exists(dir_path) || !std::filesystem::is_directory(dir_path)) {
+            return {1, "Error: Directory does not exist at '" + std::string(dir_path) + "'"};
+        }
+        
+        std::filesystem::path inf_path = std::filesystem::path(dir_path) / "install.inf";
+        if (!std::filesystem::exists(inf_path)) {
+            return {1, "Error: Missing install.inf in '" + std::string(dir_path) + "'"};
+        }
+        
+        std::cout << "Importing theme from " << dir_path << "...\n";
+        
+        auto buffer = nekocurx::io::read_file(inf_path.string());
+        if (!buffer) {
+            return {1, "Error: Failed to read install.inf"};
+        }
+
+        std::string_view content(reinterpret_cast<const char*>(buffer->data()), buffer->size());
+
+        auto theme_info = nekocurx::theme::INFParser::parse(content);
+        if (!theme_info) {
+            return {1, "Error: Failed to parse valid [Strings] from install.inf"};
+        }
+
+        std::cout << "Theme Name: " << theme_info->name << "\n";
+        std::cout << "Found " << theme_info->role_to_file.size() << " cursor mappings:\n";
+        for (const auto& [role, file] : theme_info->role_to_file) {
+            std::cout << "  - " << role << " -> " << file << "\n";
+        }
+        
+        return {0, ""};
+    }
+};
+
 class DoctorCommand : public Command {
 public:
     [[nodiscard]] std::string_view name() const noexcept override { return "doctor"; }
@@ -160,6 +205,7 @@ int main(int argc, char** argv) {
         commands[cmd->name()] = std::move(cmd);
     };
     
+    add_cmd(std::make_unique<ImportCommand>());
     add_cmd(std::make_unique<InspectCommand>());
     add_cmd(std::make_unique<ConvertCommand>());
     add_cmd(std::make_unique<DoctorCommand>());

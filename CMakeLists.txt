@@ -49,6 +49,13 @@ add_library(nekocurx_parser
 target_include_directories(nekocurx_parser PUBLIC ${INCLUDE_DIRS})
 target_link_libraries(nekocurx_parser PRIVATE nekocurx_core nekocurx_io)
 
+# Theme Library
+add_library(nekocurx_theme
+    src/theme/inf_parser.cpp
+)
+target_include_directories(nekocurx_theme PUBLIC ${INCLUDE_DIRS})
+target_link_libraries(nekocurx_theme PRIVATE nekocurx_core nekocurx_io)
+
 # Writer Library
 add_library(nekocurx_writer
     src/writer/xcursor.cpp
@@ -68,7 +75,7 @@ add_executable(nkx
     src/cli/main.cpp
 )
 target_include_directories(nkx PRIVATE ${INCLUDE_DIRS})
-target_link_libraries(nkx PRIVATE nekocurx_core nekocurx_io nekocurx_parser nekocurx_writer nekocurx_converter)
+    target_link_libraries(nkx PRIVATE nekocurx_core nekocurx_io nekocurx_parser nekocurx_writer nekocurx_converter nekocurx_theme)
 
 # Tests
 if(BUILD_TESTING)
@@ -99,4 +106,9 @@ if(BUILD_TESTING)
     add_executable(test_writer_xcursor tests/test_writer_xcursor.cpp)
     target_link_libraries(test_writer_xcursor PRIVATE nekocurx_writer nekocurx_parser)
     add_test(NAME test_writer_xcursor COMMAND test_writer_xcursor)
+
+    # Theme Tests
+    add_executable(test_theme_inf tests/test_theme_inf.cpp)
+    target_link_libraries(test_theme_inf PRIVATE nekocurx_theme)
+    add_test(NAME test_theme_inf COMMAND test_theme_inf)
 endif()
