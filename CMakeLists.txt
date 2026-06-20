@@ -50,8 +50,9 @@ target_include_directories(nekocurx_parser PUBLIC ${INCLUDE_DIRS})
 target_link_libraries(nekocurx_parser PRIVATE nekocurx_core nekocurx_io)
 
 # Theme Library
-add_library(nekocurx_theme
+add_library(nekocurx_theme STATIC 
     src/theme/inf_parser.cpp
+    src/theme/mapper.cpp
 )
 target_include_directories(nekocurx_theme PUBLIC ${INCLUDE_DIRS})
 target_link_libraries(nekocurx_theme PRIVATE nekocurx_core nekocurx_io)
@@ -111,4 +112,8 @@ if(BUILD_TESTING)
     add_executable(test_theme_inf tests/test_theme_inf.cpp)
     target_link_libraries(test_theme_inf PRIVATE nekocurx_theme)
     add_test(NAME test_theme_inf COMMAND test_theme_inf)
+
+    add_executable(test_theme_mapper tests/test_theme_mapper.cpp)
+    target_link_libraries(test_theme_mapper PRIVATE nekocurx_theme nekocurx_core)
+    add_test(NAME test_theme_mapper COMMAND test_theme_mapper)
 endif()

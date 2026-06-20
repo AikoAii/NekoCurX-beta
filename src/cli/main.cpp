@@ -2,6 +2,7 @@
 #include "nekocurx/io/file.hpp"
 #include "nekocurx/converter/converter.hpp"
 #include "nekocurx/theme/inf_parser.hpp"
+#include "nekocurx/theme/mapper.hpp"
 #include "nekocurx/parser/xcursor.hpp"
 #include "nekocurx/parser/cur.hpp"
 #include "nekocurx/parser/ani.hpp"
@@ -166,9 +167,11 @@ public:
             return {1, "Error: Failed to parse valid [Strings] from install.inf"};
         }
 
-        std::cout << "Theme Name: " << theme_info->name << "\n";
-        std::cout << "Found " << theme_info->role_to_file.size() << " cursor mappings:\n";
-        for (const auto& [role, file] : theme_info->role_to_file) {
+        auto mapped_theme = nekocurx::theme::Mapper::map_roles(*theme_info);
+
+        std::cout << "Theme Name: " << mapped_theme.name << "\n";
+        std::cout << "Found " << mapped_theme.linux_role_to_file.size() << " valid Linux XCursor mappings:\n";
+        for (const auto& [role, file] : mapped_theme.linux_role_to_file) {
             std::cout << "  - " << role << " -> " << file << "\n";
         }
         
