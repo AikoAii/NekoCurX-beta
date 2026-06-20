@@ -5,6 +5,7 @@
 #include "nekocurx/theme/mapper.hpp"
 #include "nekocurx/theme/builder.hpp"
 #include "nekocurx/theme/installer.hpp"
+#include "nekocurx/theme/validator.hpp"
 #include "nekocurx/parser/xcursor.hpp"
 #include "nekocurx/parser/cur.hpp"
 #include "nekocurx/parser/ani.hpp"
@@ -204,6 +205,31 @@ public:
     }
 };
 
+class ValidateCommand : public Command {
+public:
+    [[nodiscard]] std::string_view name() const noexcept override { return "validate"; }
+    [[nodiscard]] std::string_view description() const noexcept override { return "Validates a generated Linux cursor theme directory"; }
+
+    CommandResult execute(std::span<const std::string_view> args) override {
+        if (args.empty()) {
+            return {1, "Error: Theme directory required. Usage: nkx validate <theme_dir>"};
+        }
+        
+        std::string dir_path(args[0]);
+        std::cout << "Validating theme at " << dir_path << "...\n";
+
+        auto result = nekocurx::theme::ThemeValidator::validate(dir_path);
+        
+        if (!result.success) {
+            return {1, result.message};
+        }
+
+        std::cout << "Success: " << result.message << "\n";
+        std::cout << "Valid XCursor Assets: " << result.valid_cursors << "\n";
+        return {0, ""};
+    }
+};
+
 void print_global_help(const std::map<std::string_view, std::unique_ptr<Command>>& commands) {
     std::cout << "NekoCurX - Modern C++20 toolkit for cursor development\n\n";
     std::cout << "Usage: nkx <command> [args]\n\n";
@@ -222,6 +248,7 @@ int main(int argc, char** argv) {
     
     add_cmd(std::make_unique<ThemeCommand>());
     add_cmd(std::make_unique<InstallCommand>());
+    add_cmd(std::make_unique<ValidateCommand>());
     add_cmd(std::make_unique<InspectCommand>());
     add_cmd(std::make_unique<ConvertCommand>());
     add_cmd(std::make_unique<DoctorCommand>());
