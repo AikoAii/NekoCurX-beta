@@ -3,6 +3,7 @@
 #include "nekocurx/converter/converter.hpp"
 #include "nekocurx/theme/inf_parser.hpp"
 #include "nekocurx/theme/mapper.hpp"
+#include "nekocurx/theme/builder.hpp"
 #include "nekocurx/parser/xcursor.hpp"
 #include "nekocurx/parser/cur.hpp"
 #include "nekocurx/parser/ani.hpp"
@@ -139,42 +140,28 @@ public:
 
     CommandResult execute(std::span<const std::string_view> args) override {
         if (args.empty()) {
-            return {1, "Error: Theme directory required. Usage: nkx theme <theme_dir>"};
+            return {1, "Error: Theme directory required. Usage: nkx theme <theme_dir> [-o <output_dir>]"};
         }
         
-        std::string_view dir_path = args[0];
-        
-        if (!std::filesystem::exists(dir_path) || !std::filesystem::is_directory(dir_path)) {
-            return {1, "Error: Directory does not exist at '" + std::string(dir_path) + "'"};
-        }
-        
-        std::filesystem::path inf_path = std::filesystem::path(dir_path) / "install.inf";
-        if (!std::filesystem::exists(inf_path)) {
-            return {1, "Error: Missing install.inf in '" + std::string(dir_path) + "'"};
-        }
-        
-        std::cout << "Importing theme from " << dir_path << "...\n";
-        
-        auto buffer = nekocurx::io::read_file(inf_path.string());
-        if (!buffer) {
-            return {1, "Error: Failed to read install.inf"};
+        std::string dir_path(args[0]);
+        std::string output_dir = "dist";
+
+        for (size_t i = 1; i < args.size(); ++i) {
+            if (args[i] == "-o" && i + 1 < args.size()) {
+                output_dir = std::string(args[i + 1]);
+                break;
+            }
         }
 
-        std::string_view content(reinterpret_cast<const char*>(buffer->data()), buffer->size());
+        std::cout << "Building theme from " << dir_path << " into " << output_dir << "...\n";
 
-        auto theme_info = nekocurx::theme::INFParser::parse(content);
-        if (!theme_info) {
-            return {1, "Error: Failed to parse valid [Strings] from install.inf"};
-        }
-
-        auto mapped_theme = nekocurx::theme::Mapper::map_roles(*theme_info);
-
-        std::cout << "Theme Name: " << mapped_theme.name << "\n";
-        std::cout << "Found " << mapped_theme.linux_role_to_file.size() << " valid Linux XCursor mappings:\n";
-        for (const auto& [role, file] : mapped_theme.linux_role_to_file) {
-            std::cout << "  - " << role << " -> " << file << "\n";
-        }
+        auto result = nekocurx::theme::ThemeBuilder::build(dir_path, output_dir);
         
+        if (!result.success) {
+            return {1, "Error: " + result.message};
+        }
+
+        std::cout << result.message << " (" << result.files_converted << " assets converted)\n";
         return {0, ""};
     }
 };
