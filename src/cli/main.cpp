@@ -7,6 +7,9 @@
 #include <memory>
 #include <string_view>
 #include <map>
+#include <filesystem>
+#include <string_view>
+#include <map>
 
 using namespace nekocurx::cli;
 
@@ -23,11 +26,16 @@ public:
         }
         
         std::string_view file_path = args[0];
+        
+        if (!std::filesystem::exists(file_path)) {
+            return {1, "Error: File does not exist at '" + std::string(file_path) + "'"};
+        }
+        
         std::cout << "Inspecting " << file_path << "...\n";
         
         auto buffer = nekocurx::io::read_file(file_path);
         if (!buffer) {
-            return {1, "Failed to read file: " + std::string(file_path)};
+            return {1, "Error: Permission denied or IO failure reading '" + std::string(file_path) + "'"};
         }
 
         // Try parsing as XCursor first
@@ -71,12 +79,16 @@ public:
         }
         
         if (output_path.empty()) {
-            return {1, "Output path required via -o"};
+            return {1, "Error: Output path required via -o"};
+        }
+        
+        if (!std::filesystem::exists(input_path)) {
+            return {1, "Error: Input file does not exist at '" + std::string(input_path) + "'"};
         }
         
         auto buffer = nekocurx::io::read_file(input_path);
         if (!buffer) {
-            return {1, "Failed to read file: " + std::string(input_path)};
+            return {1, "Error: Permission denied or IO failure reading '" + std::string(input_path) + "'"};
         }
         
         auto result = nekocurx::converter::ConverterService::convert(*buffer, nekocurx::converter::Format::XCursor);

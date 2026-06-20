@@ -7,7 +7,7 @@ It is designed as a small, reliable, and maintainable systems tool built for cor
 ## Features
 - **Format Agnostic**: Inspect and convert between cursor formats.
 - **High Performance**: Memory-safe binary parsers with zero overhead.
-- **Cross-Platform**: Support for XCursor (Linux) and Windows cursor formats (CUR, ANI).
+- **Cross-Platform**: Support for XCursor (Linux) and Windows CUR (static cursors).
 - **Minimal Dependencies**: Requires only a C++20 compiler and CMake.
 
 ## Quick Start
@@ -17,9 +17,16 @@ cd nekocurx
 cmake -B build -S .
 cmake --build build
 ./build/nkx --help
+
+# Inspect a Windows cursor
+./build/nkx inspect cursor.cur
+
+# Convert Windows to Linux
+./build/nkx convert cursor.cur -o output.xcursor
 ```
 
 ## Documentation
+- [Usage Guide](docs/usage.md)
 - [Architecture](docs/architecture.md)
 - [Formats](docs/formats.md)
 

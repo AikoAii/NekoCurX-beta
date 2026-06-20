@@ -6,6 +6,5 @@
 - **Image Chunks**: Dimensions, hotspot coordinates, animation delay, and ARGB pixels stored sequentially.
 
 ## Windows Cursors
-*(To be implemented)*
-- **CUR**: Static cursors utilizing DIB headers.
-- **ANI**: Animated cursors utilizing RIFF containers.
+- **CUR**: Supported. Extracts metadata and decodes 32-bit Device Independent Bitmap (DIB) XOR bitmasks. (PNG payload not yet supported).
+- **ANI**: *(To be implemented)* Animated cursors utilizing RIFF containers.
