@@ -7,4 +7,4 @@
 
 ## Windows Cursors
 - **CUR**: Supported. Extracts metadata and decodes 32-bit Device Independent Bitmap (DIB) XOR bitmasks. (PNG payload not yet supported).
-- **ANI**: *(To be implemented)* Animated cursors utilizing RIFF containers.
+- **ANI**: Supported. Fully decodes RIFF/ACON containers, extracts embedded `icon` payloads (routing them to the `CURParser`), and applies `seq` (Sequence) and `rate` configuration for accurate animation playback.

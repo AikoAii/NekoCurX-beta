@@ -131,14 +131,14 @@ public:
     }
 };
 
-class ImportCommand : public Command {
+class ThemeCommand : public Command {
 public:
-    [[nodiscard]] std::string_view name() const noexcept override { return "import"; }
+    [[nodiscard]] std::string_view name() const noexcept override { return "theme"; }
     [[nodiscard]] std::string_view description() const noexcept override { return "Imports a Windows cursor theme directory"; }
 
     CommandResult execute(std::span<const std::string_view> args) override {
         if (args.empty()) {
-            return {1, "Error: Theme directory required. Usage: nkx import <theme_dir>"};
+            return {1, "Error: Theme directory required. Usage: nkx theme <theme_dir>"};
         }
         
         std::string_view dir_path = args[0];
@@ -205,7 +205,7 @@ int main(int argc, char** argv) {
         commands[cmd->name()] = std::move(cmd);
     };
     
-    add_cmd(std::make_unique<ImportCommand>());
+    add_cmd(std::make_unique<ThemeCommand>());
     add_cmd(std::make_unique<InspectCommand>());
     add_cmd(std::make_unique<ConvertCommand>());
     add_cmd(std::make_unique<DoctorCommand>());
